@@ -1,7 +1,7 @@
 """Error-code constants shared across backend modules.
 
 The string values are an API contract with the frontend catalog
-ERROR_MESSAGES in static/app.js — never change a value without
+ERROR_MESSAGES in static/app.js - never change a value without
 updating the catalog (tests/test_error_contract.py enforces this).
 """
 
@@ -28,10 +28,21 @@ SPOTIFY_COULD_NOT_GET_USER       = "spotify_could_not_get_user"
 SPOTIFY_PLAYLIST_CREATION_FAILED = "spotify_playlist_creation_failed"
 
 # Request validation / results
-NO_ARTISTS       = "no_artists"
-TOO_MANY_ARTISTS = "too_many_artists"
-NO_TRACKS_FOUND  = "no_tracks_found"
-JOB_NOT_FOUND    = "job_not_found"
+NO_ARTISTS             = "no_artists"
+TOO_MANY_ARTISTS       = "too_many_artists"
+NO_TRACKS_FOUND        = "no_tracks_found"
+JOB_NOT_FOUND          = "job_not_found"
+INVALID_SETLIST_SOURCE = "invalid_setlist_source"
+INVALID_FESTIVAL_REF   = "invalid_festival_ref"
+
+# Festival import (pasted setlist URL -> lineup of that venue and date)
+FESTIVAL_URL_INVALID = "festival_url_invalid"
+FESTIVAL_NOT_FOUND   = "festival_not_found"
+
+# Per-artist build statuses; they live here because the frontend shows
+# their catalog text in the result summary.
+LATEST_FALLBACK = "latest_fallback"
+QUOTA_PENDING   = "quota_pending"
 
 # Every static code the frontend catalog must know about (prefixes are
 # matched by the frontend's _http_NNN regex and excluded here).
@@ -56,4 +67,10 @@ FRONTEND_CATALOG_CODES = [
     TOO_MANY_ARTISTS,
     NO_TRACKS_FOUND,
     JOB_NOT_FOUND,
+    INVALID_SETLIST_SOURCE,
+    INVALID_FESTIVAL_REF,
+    FESTIVAL_URL_INVALID,
+    FESTIVAL_NOT_FOUND,
+    LATEST_FALLBACK,
+    QUOTA_PENDING,
 ]

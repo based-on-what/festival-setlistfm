@@ -15,12 +15,18 @@ TEST_CONFIG = Config(
 
 
 class FakeSetlistFM:
-    def __init__(self, artists=None, error=None):
+    def __init__(self, artists=None, error=None, lineup=None):
         self.artists = artists or []
         self.error = error
+        self.lineup = lineup
+        self.lineup_urls = []
 
     def search_artists(self, q, page=1):
         return self.artists, self.error, False
+
+    def get_festival_lineup(self, url):
+        self.lineup_urls.append(url)
+        return (None, self.error) if self.error else (self.lineup, None)
 
 
 class FakeBuilder:
@@ -28,10 +34,12 @@ class FakeBuilder:
         self.result = result
         self.exc = exc
         self.last_call = None
+        self.last_source = None
 
     def build(self, artists, prefer_original, include_taped, playlist_name,
-              request_id="", progress_cb=None):
+              request_id="", progress_cb=None, setlist_source=None):
         self.last_call = (artists, prefer_original, include_taped, playlist_name)
+        self.last_source = setlist_source
         if self.exc:
             raise self.exc
         return self.result
@@ -149,7 +157,7 @@ def test_create_playlist_default_name_when_blank():
     client = make_client(builder=builder)
     status = run_job(client, {"artists": [{"name": "Tool"}], "playlist_name": "   "})
     assert status["state"] == "done"
-    assert builder.last_call[3].startswith("Festival Setlist – ")
+    assert builder.last_call[3].startswith("Festival Setlist - ")
 
 
 def test_create_playlist_runtime_error_sets_job_error():
@@ -171,3 +179,102 @@ def test_playlist_status_unknown_job_404():
     resp = make_client().get("/api/playlist-status/deadbeef")
     assert resp.status_code == 404
     assert resp.get_json() == {"error": "job_not_found"}
+
+
+DONE_RESULT = {"playlist_url": "u", "playlist_id": "i", "total_tracks": 1,
+               "failed_chunks": 0, "artists": []}
+
+
+def test_create_playlist_accepts_exactly_max_artists():
+    artists = [{"name": f"A{i}"} for i in range(TEST_CONFIG.max_artists)]
+    resp = post_playlist(make_client(builder=FakeBuilder(result=DONE_RESULT)), {"artists": artists})
+    assert resp.status_code == 202
+
+
+def test_create_playlist_without_setlist_source_defaults_to_latest():
+    builder = FakeBuilder(result=DONE_RESULT)
+    status = run_job(make_client(builder=builder), {"artists": [{"name": "Tool"}]})
+    assert status["state"] == "done"
+    assert builder.last_source == "latest"
+
+
+def test_create_playlist_passes_festival_source_and_refs():
+    builder = FakeBuilder(result=DONE_RESULT)
+    artist = {"id": "m1", "mbid": "m1", "name": "Tool",
+              "festival": {"setlist_id": "7b71b24c", "label": "Fest - 26-09-2026"}}
+    run_job(make_client(builder=builder), {"artists": [artist], "setlist_source": "festival"})
+    assert builder.last_source == "festival"
+    assert builder.last_call[0] == [artist]
+
+
+@pytest.mark.parametrize("source", ["best", "", 123, None, ["latest"]])
+def test_create_playlist_rejects_unknown_setlist_source(source):
+    resp = post_playlist(make_client(), {"artists": [{"name": "Tool"}], "setlist_source": source})
+    assert resp.status_code == 400
+    assert resp.get_json() == {"error": "invalid_setlist_source"}
+
+
+@pytest.mark.parametrize("ref", [
+    "7b71b24c",
+    {"label": "no id"},
+    {"setlist_id": 123},
+    {"setlist_id": "../admin"},
+    {"setlist_id": "7B71B24C"},
+    {"setlist_id": "a" * 17},
+])
+def test_create_playlist_rejects_malformed_festival_ref(ref):
+    resp = post_playlist(make_client(), {"artists": [{"name": "Tool", "festival": ref}]})
+    assert resp.status_code == 400
+    assert resp.get_json() == {"error": "invalid_festival_ref"}
+
+
+def test_create_playlist_null_festival_ref_means_none():
+    builder = FakeBuilder(result=DONE_RESULT)
+    status = run_job(make_client(builder=builder), {"artists": [{"name": "Tool", "festival": None}]})
+    assert status["state"] == "done"
+
+
+# --- GET /api/festival-lineup ---
+
+LINEUP = {"label": "Fest - 26-09-2026", "artists": [
+    {"id": "m1", "mbid": "m1", "name": "Tool",
+     "festival": {"setlist_id": "7b71b24c", "label": "Fest - 26-09-2026"}},
+]}
+
+
+def test_festival_lineup_returns_lineup():
+    setlistfm = FakeSetlistFM(lineup=LINEUP)
+    resp = make_client(setlistfm=setlistfm).get("/api/festival-lineup?url=https://x")
+    assert resp.status_code == 200
+    assert resp.get_json() == LINEUP
+    assert setlistfm.lineup_urls == ["https://x"]
+
+
+def test_festival_lineup_missing_url_reaches_client_as_empty():
+    setlistfm = FakeSetlistFM(error="festival_url_invalid")
+    resp = make_client(setlistfm=setlistfm).get("/api/festival-lineup")
+    assert resp.status_code == 400
+    assert setlistfm.lineup_urls == [""]
+
+
+@pytest.mark.parametrize("error,status", [
+    ("festival_url_invalid", 400),
+    ("festival_not_found", 404),
+    ("setlistfm_not_configured", 503),
+    ("setlistfm_rate_limited", 429),
+    ("setlistfm_quota_exceeded", 429),
+    ("setlistfm_timeout", 504),
+    ("setlistfm_connection_error", 502),
+    ("setlistfm_api_key_invalid", 502),
+    ("setlistfm_http_500", 502),
+])
+def test_festival_lineup_error_mapping(error, status):
+    resp = make_client(setlistfm=FakeSetlistFM(error=error)).get("/api/festival-lineup?url=x")
+    assert resp.status_code == status
+    assert resp.get_json() == {"error": error}
+
+
+def test_festival_lineup_is_rate_limited_to_10_per_minute():
+    client = make_client(setlistfm=FakeSetlistFM(lineup=LINEUP))
+    codes = [client.get("/api/festival-lineup?url=x").status_code for _ in range(11)]
+    assert codes == [200] * 10 + [429]

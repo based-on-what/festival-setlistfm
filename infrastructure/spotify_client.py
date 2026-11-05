@@ -10,6 +10,7 @@ import requests
 import errors
 from config import Config, SPOTIFY_TOKEN_URL, SPOTIFY_API_BASE
 from infrastructure.cache import TTLCache
+from infrastructure.throttle import Throttle
 
 log = logging.getLogger(__name__)
 
@@ -24,15 +25,15 @@ def _pick_track_for_artist(search_artist: str, items: list[dict]) -> Optional[st
     """
     Devuelve el ID del primer track cuya lista de artistas contenga search_artist.
     Dos pasadas: primero coincidencia exacta normalizada, luego por contenido
-    para manejar variantes como 'The Beatles' ↔ 'Beatles'.
+    para manejar variantes como 'The Beatles' / 'Beatles'.
     """
     norm = _normalize_artist(search_artist)
-    # Pasada 1 – exacta
+    # Pasada 1 - exacta
     for item in items:
         for a in item.get("artists", []):
             if _normalize_artist(a["name"]) == norm:
                 return item["id"]
-    # Pasada 2 – leniente
+    # Pasada 2 - leniente
     for item in items:
         for a in item.get("artists", []):
             ta = _normalize_artist(a["name"])
@@ -56,6 +57,19 @@ def _pick_artist(search_artist: str, items: list[dict]) -> Optional[str]:
 
 # Sentinel cached for "track not on Spotify" so known misses don't re-query.
 _SEARCH_MISS = object()
+
+_SEARCH_ATTEMPTS = 3
+# Under heavy limiting Spotify asks for minutes; waiting that long would stall
+# the whole build, so past this the search gives up and reports the failure.
+_MAX_RETRY_WAIT_SECONDS = 10.0
+# Pause before retrying a dropped connection or a 5xx, times the attempt
+# number: retrying in the same millisecond hits the same outage.
+_NETWORK_BACKOFF_SECONDS = 1.0
+
+
+class SpotifySearchFailed(RuntimeError):
+    """Spotify gave no usable answer (rate limit, 5xx, network) after retries.
+    The song may well exist, so callers must not report it as missing."""
 
 
 class _TokenCache:
@@ -116,19 +130,59 @@ class SpotifyClient:
         self._session      = session
         self._token_cache  = _TokenCache(config, auth_session)
         self._search_cache = search_cache
+        # Shared by every thread that calls Spotify: paces the build below the
+        # rate limit, and a 429 or a dropped connection pauses all of them.
+        self._throttle = Throttle(config.spotify_rate_per_sec)
 
     def auth_headers(self) -> dict:
         return {"Authorization": f"Bearer {self._token_cache.get()}"}
 
     @staticmethod
-    def _sleep_retry_after(resp, cap: float = 2.0) -> None:
+    def _retry_after_seconds(resp) -> float:
         try:
-            delay = float(resp.headers.get("Retry-After", "1"))
+            return max(float(resp.headers.get("Retry-After", "1")), 0.0)
         except ValueError:
-            delay = 1.0
-        time.sleep(min(max(delay, 0.0), cap))
+            return 1.0
+
+    @classmethod
+    def _sleep_retry_after(cls, resp, cap: float = 2.0) -> None:
+        time.sleep(min(cls._retry_after_seconds(resp), cap))
+
+    def _get_with_retries(self, url: str, params: dict, what: str) -> requests.Response:
+        """Paced GET. Retries 429 (after Retry-After), 5xx and network errors
+        (with a growing pause). Raises SpotifySearchFailed with the last
+        failure when no usable answer came back."""
+        failure = ""
+        for attempt in range(1, _SEARCH_ATTEMPTS + 1):
+            self._throttle.acquire()
+            try:
+                r = self._session.get(url, headers=self.auth_headers(), params=params, timeout=6)
+            except (requests.Timeout, requests.ConnectionError) as e:
+                failure = f"{type(e).__name__}: {e}"
+                self._throttle.penalize(_NETWORK_BACKOFF_SECONDS * attempt)
+                continue
+            if r.status_code == 429:
+                failure = "429"
+                wait = self._retry_after_seconds(r)
+                if wait > _MAX_RETRY_WAIT_SECONDS:
+                    break
+                self._throttle.penalize(wait)
+                continue
+            if r.status_code >= 500:
+                failure = str(r.status_code)
+                self._throttle.penalize(_NETWORK_BACKOFF_SECONDS * attempt)
+                continue
+            if r.ok:
+                return r
+            failure = str(r.status_code)  # other 4xx: retrying cannot help
+            break
+
+        log.warning("spotify %s failed: %s", what, failure)
+        raise SpotifySearchFailed(failure)
 
     def search_track(self, artist_name: Optional[str], track_name: str) -> Optional[str]:
+        """Track ID, or None when Spotify answered and has no match.
+        Raises SpotifySearchFailed when Spotify did not answer."""
         cache_key = (artist_name, track_name)
         if self._search_cache is not None:
             cached = self._search_cache.get(cache_key)
@@ -139,24 +193,9 @@ class SpotifyClient:
         # Con artista pedimos 5 candidatos para poder descartar los que Spotify
         # devuelve de otros intérpretes; sin artista basta el primero.
         params = {"q": q, "type": "track", "limit": 5 if artist_name else 1}
-
-        def do_get():
-            return self._session.get(
-                f"{SPOTIFY_API_BASE}/search",
-                headers=self.auth_headers(),
-                params=params,
-                timeout=6,
-            )
-
-        try:
-            r = do_get()
-            if r.status_code == 429:
-                self._sleep_retry_after(r)
-                r = do_get()
-        except (requests.Timeout, requests.ConnectionError):
-            return None
-        if not r.ok:
-            return None
+        r = self._get_with_retries(
+            f"{SPOTIFY_API_BASE}/search", params, f"search artist={artist_name!r} track={track_name!r}"
+        )
 
         items = r.json().get("tracks", {}).get("items", [])
 
@@ -174,33 +213,22 @@ class SpotifyClient:
     def get_top_tracks(self, artist_name: str, limit: int = 10) -> list[str]:
         """
         IDs de los tracks mas escuchados del artista en Spotify. Fallback para
-        artistas sin setlist en setlist.fm. Devuelve [] si no se identifica al
-        artista o si la API falla (el caller degrada a "sin setlist").
+        artistas sin setlist en setlist.fm. Devuelve [] si Spotify no tiene a
+        ese artista; lanza SpotifySearchFailed si Spotify no respondio.
         """
-        try:
-            r = self._session.get(
-                f"{SPOTIFY_API_BASE}/search",
-                headers=self.auth_headers(),
-                params={"q": f'artist:"{artist_name}"', "type": "artist", "limit": 5},
-                timeout=6,
-            )
-            if not r.ok:
-                return []
-            artist_id = _pick_artist(artist_name, r.json().get("artists", {}).get("items", []))
-            if not artist_id:
-                return []
-
-            # market se omite a proposito: el token es de usuario, asi que Spotify
-            # filtra por el pais de la cuenta admin.
-            r = self._session.get(
-                f"{SPOTIFY_API_BASE}/artists/{artist_id}/top-tracks",
-                headers=self.auth_headers(),
-                timeout=6,
-            )
-            if not r.ok:
-                return []
-        except (requests.Timeout, requests.ConnectionError):
+        what = f"top tracks artist={artist_name!r}"
+        r = self._get_with_retries(
+            f"{SPOTIFY_API_BASE}/search",
+            {"q": f'artist:"{artist_name}"', "type": "artist", "limit": 5},
+            what,
+        )
+        artist_id = _pick_artist(artist_name, r.json().get("artists", {}).get("items", []))
+        if not artist_id:
             return []
+
+        # market se omite a proposito: el token es de usuario, asi que Spotify
+        # filtra por el pais de la cuenta admin.
+        r = self._get_with_retries(f"{SPOTIFY_API_BASE}/artists/{artist_id}/top-tracks", {}, what)
         return [t["id"] for t in r.json().get("tracks", [])[:limit]]
 
     def get_current_user_id(self) -> str:

@@ -2,7 +2,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
-from infrastructure.spotify_client import SpotifyClient
+from infrastructure.spotify_client import SpotifyClient, SpotifySearchFailed
 
 log = logging.getLogger(__name__)
 
@@ -14,22 +14,30 @@ class TrackResolver:
 
     def resolve_all(
         self, artist_name: str, songs: list[dict], prefer_original: bool
-    ) -> tuple[list[str], list[str]]:
+    ) -> tuple[list[str], list[str], list[str]]:
+        """(track_ids, missing, failed). missing: Spotify answered and has no
+        match. failed: Spotify gave no answer, so the song may exist."""
         futures = {
             i: self._executor.submit(self._resolve_song, artist_name, song, prefer_original)
             for i, song in enumerate(songs)
         }
-        track_ids, missing = [], []
+        track_ids, missing, failed = [], [], []
         for i in range(len(songs)):
+            name = songs[i]["name"]
             try:
                 ids = futures[i].result()
+            except SpotifySearchFailed:
+                failed.append(name)
+                continue
             except Exception:
-                ids = []
+                log.exception("track resolution crashed artist=%r song=%r", artist_name, name)
+                failed.append(name)
+                continue
             if ids:
                 track_ids.extend(ids)
             else:
-                missing.append(songs[i]["name"])
-        return track_ids, missing
+                missing.append(name)
+        return track_ids, missing, failed
 
     def _resolve_song(self, artist_name: str, song: dict, prefer_original: bool) -> list[str]:
         name         = song["name"]

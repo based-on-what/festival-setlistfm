@@ -34,27 +34,90 @@
         <aside class="rail">
           <section class="rail-block rail-search" aria-labelledby="search-heading">
             <h2 class="rail-heading" id="search-heading">Add artists</h2>
-            <div class="search-box">
-              <input
-                type="text"
-                id="artist-input"
-                class="input"
-                placeholder="Search artist name…"
-                autocomplete="off"
-                role="combobox"
-                aria-expanded="false"
-                aria-controls="search-results"
-                aria-autocomplete="list"
-                aria-haspopup="listbox"
-                aria-labelledby="search-heading"
-              />
-              <div id="search-results" class="dropdown hidden" role="listbox" aria-label="Artist suggestions"></div>
+            <div class="add-tabs" role="tablist" aria-labelledby="search-heading">
+              <button type="button" class="add-tab" role="tab" id="tab-search"
+                      aria-selected="true" aria-controls="panel-search">Search artists</button>
+              <button type="button" class="add-tab" role="tab" id="tab-festival"
+                      aria-selected="false" aria-controls="panel-festival" tabindex="-1">From a festival</button>
             </div>
-            <p class="rail-hint">Pulls each artist&rsquo;s most recent real setlist from setlist.fm.</p>
+
+            <div class="add-panel" role="tabpanel" id="panel-search" aria-labelledby="tab-search">
+              <div class="search-box">
+                <input
+                  type="text"
+                  id="artist-input"
+                  class="input"
+                  placeholder="Search artist name..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-controls="search-results"
+                  aria-autocomplete="list"
+                  aria-haspopup="listbox"
+                  aria-labelledby="search-heading"
+                />
+                <div id="search-results" class="dropdown hidden" role="listbox" aria-label="Artist suggestions"></div>
+              </div>
+              <p class="rail-hint">Pulls each artist&rsquo;s most recent real setlist from setlist.fm.</p>
+            </div>
+
+            <div class="add-panel" role="tabpanel" id="panel-festival" aria-labelledby="tab-festival" hidden>
+              <form id="festival-form" class="festival-form">
+                <label class="field-label" for="festival-url">Setlist links from the festival, one per stage</label>
+                <div class="festival-row">
+                  <textarea
+                    id="festival-url"
+                    class="input festival-links"
+                    rows="3"
+                    placeholder="https://www.setlist.fm/setlist/..."
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby="festival-hint festival-error"
+                  ></textarea>
+                  <button type="submit" class="btn btn-ghost" id="festival-submit">Import</button>
+                </div>
+              </form>
+              <p class="error hidden" id="festival-error" role="alert"></p>
+              <p class="rail-hint" id="festival-hint">Open the festival on setlist.fm and copy the link of one artist&rsquo;s setlist on each stage, one link per line. Each link brings that stage across all the festival days. Up to 10 links per import.</p>
+              <div id="festival-skeleton" class="festival-skeleton hidden" aria-hidden="true"></div>
+
+              <div id="import-report" class="import-report hidden">
+                <p id="import-summary" class="import-summary" tabindex="-1"></p>
+                <p id="import-overflow" class="import-overflow hidden"></p>
+                <p id="import-failures" class="import-overflow hidden"></p>
+                <div id="import-dups" class="import-dups hidden" role="group" aria-labelledby="import-dups-text">
+                  <p id="import-dups-text"></p>
+                  <ul id="import-dups-list" class="import-dups-list hidden"></ul>
+                  <div class="import-dups-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" data-dups="all">Use this festival for all</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-dups="none">Keep all as they are</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-dups="pick">Choose one by one</button>
+                    <button type="button" class="btn btn-primary btn-sm hidden" data-dups="apply">Apply choices</button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section class="rail-block hidden" id="options-group" aria-labelledby="options-heading">
             <h2 class="rail-heading" id="options-heading">Options</h2>
+            <fieldset class="option-fieldset">
+              <legend class="field-label">Setlist to use</legend>
+              <label class="option-label">
+                <input type="radio" name="setlist-source" value="latest" checked />
+                <span>
+                  <strong>Artist&rsquo;s latest setlist</strong>
+                  <span class="option-hint">Their most recent show with at least 3 songs.</span>
+                </span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="setlist-source" value="festival" />
+                <span>
+                  <strong>Setlist from that festival</strong>
+                  <span class="option-hint">For imported artists. Uses their latest setlist when the festival one is missing.</span>
+                </span>
+              </label>
+            </fieldset>
             <label class="option-label">
               <input type="checkbox" id="opt-prefer-original" checked />
               <span>
@@ -94,7 +157,7 @@
               <li><span>02</span><span class="empty-slot-line"></span></li>
               <li><span>03</span><span class="empty-slot-line"></span></li>
             </ol>
-            <p class="empty-bill-text">Your lineup prints here. Search for an artist to add the first name.</p>
+            <p class="empty-bill-text">Your lineup prints here. Search for an artist or import a festival to add the first names.</p>
             <p class="empty-bill-hint">Up to {{ max_artists }} artists. Drag to set the running order.</p>
           </div>
 

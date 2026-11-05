@@ -1,0 +1,1169 @@
+{
+ "type": "setlists",
+ "itemsPerPage": 20,
+ "page": 1,
+ "total": 16,
+ "setlist": [
+  {
+   "id": "7b7e364c",
+   "versionId": "g730a625d",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T19:16:04.023+0000",
+   "artist": {
+    "mbid": "6189edd1-4cae-4ad7-a512-7adf95624510",
+    "name": "asakusa, mon amour",
+    "sortName": "asakusa, mon amour",
+    "disambiguation": "Alias: Sarah Cox",
+    "url": "https://www.setlist.fm/setlists/asakusa-mon-amour-b853d4e.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Cuchillo oxidado"
+       },
+       {
+        "name": "Amaryllis"
+       },
+       {
+        "name": "Circo"
+       },
+       {
+        "name": "1.2.3.4.5."
+       },
+       {
+        "name": "\u00a8Jane Doe\u00a8"
+       },
+       {
+        "name": "El manicomio"
+       },
+       {
+        "name": "Manecillas"
+       },
+       {
+        "name": "Por favor c\u00fabreme con tierra cada a\u00f1o"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/asakusa-mon-amour/2026/centro-cultural-matucana-100-santiago-chile-7b7e364c.html"
+  },
+  {
+   "id": "7b71b24c",
+   "versionId": "g330a7411",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T04:18:43.128+0000",
+   "artist": {
+    "mbid": "905c1973-9f16-4217-ace8-3d4f755579af",
+    "name": "Alfilera",
+    "sortName": "Alfilera",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/alfilera-138689ed.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Indeleble"
+       }
+      ]
+     }
+    ]
+   },
+   "info": "Setlist incomplete",
+   "url": "https://www.setlist.fm/setlist/alfilera/2026/centro-cultural-matucana-100-santiago-chile-7b71b24c.html"
+  },
+  {
+   "id": "6b71b242",
+   "versionId": "g330b8cf5",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-30T12:45:24.587+0000",
+   "artist": {
+    "mbid": "33f7fce4-7cb9-4f2d-93b6-70a7f1465436",
+    "name": "s u a a a ve",
+    "sortName": "s u a a a ve",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/s-u-a-a-a-ve-6b907e22.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "El sujeto"
+       },
+       {
+        "name": "Polola"
+       },
+       {
+        "name": "Acab"
+       },
+       {
+        "name": "Negro midi"
+       },
+       {
+        "name": "Club jaus"
+       },
+       {
+        "name": "Desbalance"
+       },
+       {
+        "name": "Neutral"
+       },
+       {
+        "name": "Sapnu puas: introducci\u00f3n a dej\u00e9"
+       },
+       {
+        "name": "Dej\u00e9",
+        "info": "cortada por tiempo"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/s-u-a-a-a-ve/2026/centro-cultural-matucana-100-santiago-chile-6b71b242.html"
+  },
+  {
+   "id": "3b71b0a0",
+   "versionId": "g4b0a4fde",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-28T11:30:08.013+0000",
+   "artist": {
+    "mbid": "41590c23-8ef6-4308-a4bb-519588644297",
+    "name": "Mar\u00eda y los Templos",
+    "sortName": "Mar\u00eda y los Templos",
+    "disambiguation": "Chile",
+    "url": "https://www.setlist.fm/setlists/maria-y-los-templos-3e2f95f.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "3_2"
+       },
+       {
+        "name": "D\u00f3nde se va cuando se acaba"
+       },
+       {
+        "name": "Suspensi\u00f3n"
+       },
+       {
+        "name": "Melanc\u00f3licas"
+       },
+       {
+        "name": "Amor por ti",
+        "cover": {
+         "mbid": "3febb873-0757-47a2-b9cb-baa2cf0e5b91",
+         "name": "Los \u00c1ngeles Negros",
+         "sortName": "\u00c1ngeles Negros, Los",
+         "disambiguation": "",
+         "url": "https://www.setlist.fm/setlists/los-angeles-negros-7bd77e78.html"
+        }
+       },
+       {
+        "name": "Canci\u00f3n para los vivos"
+       },
+       {
+        "name": "La audacia",
+        "with": {
+         "mbid": "f97d39e3-8d4a-43a8-adbc-76db1c2e4aa1",
+         "name": "Javiera Electra",
+         "sortName": "Electra, Javiera",
+         "disambiguation": "",
+         "url": "https://www.setlist.fm/setlists/javiera-electra-43e0bb37.html"
+        }
+       },
+       {
+        "name": "Adolfo y Benito, Augusto y Toribio",
+        "cover": {
+         "mbid": "05d7ff6a-e097-415b-a00b-5acba0840230",
+         "name": "Fulano",
+         "sortName": "Fulano",
+         "disambiguation": "Chilean jazz-rock group",
+         "url": "https://www.setlist.fm/setlists/fulano-1bd359d0.html"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "info": "Setlist incomplete and out of order",
+   "url": "https://www.setlist.fm/setlist/maria-y-los-templos/2026/centro-cultural-matucana-100-santiago-chile-3b71b0a0.html"
+  },
+  {
+   "id": "3b71b098",
+   "versionId": "g630bfe2b",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-10-01T02:20:01.507+0000",
+   "artist": {
+    "mbid": "f11f1bf2-8f41-4123-ac77-3ac244b35da5",
+    "name": "Congelador",
+    "sortName": "Congelador",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/congelador-5bd747d4.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Amigo"
+       },
+       {
+        "name": "Despertar"
+       },
+       {
+        "name": "Centro del sol"
+       },
+       {
+        "name": "Normand\u00eda"
+       },
+       {
+        "name": "La Meridional"
+       },
+       {
+        "name": "De lejos"
+       },
+       {
+        "name": "Discosta"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/congelador/2026/centro-cultural-matucana-100-santiago-chile-3b71b098.html"
+  },
+  {
+   "id": "3371b0ad",
+   "versionId": "g730a6255",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T19:17:06.382+0000",
+   "artist": {
+    "mbid": "dc7d5bf6-5448-4985-acd2-9505d947d244",
+    "name": "Nando Garc\u00eda",
+    "sortName": "Nando Garc\u00eda",
+    "disambiguation": "Indie artist based in Chile",
+    "url": "https://www.setlist.fm/setlists/nando-garcia-3fd7da3.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Correr, saltar, lanzar"
+       },
+       {
+        "name": "Nueva 1"
+       },
+       {
+        "name": "No siempre es triste llorar"
+       },
+       {
+        "name": "Material particulado en suspensi\u00f3n",
+        "with": {
+         "mbid": "84906f4c-0e5a-48b7-a5b5-4009d780aa63",
+         "name": "Mat\u00edas \u00c1vila",
+         "sortName": "\u00c1vila, Mat\u00edas",
+         "disambiguation": "",
+         "url": "https://www.setlist.fm/setlists/matias-avila-2be114b6.html"
+        }
+       },
+       {
+        "name": "Nariz"
+       },
+       {
+        "name": "Geri\u00f3n"
+       },
+       {
+        "name": "Grito y plata",
+        "with": {
+         "mbid": "2238d3f9-5709-4d56-864c-faacb4ced01d",
+         "name": "Chini.png",
+         "sortName": "Chini.png",
+         "disambiguation": "Chilean guitarist",
+         "url": "https://www.setlist.fm/setlists/chinipng-2bf070c6.html"
+        }
+       },
+       {
+        "name": "Perros",
+        "with": {
+         "mbid": "2238d3f9-5709-4d56-864c-faacb4ced01d",
+         "name": "Chini.png",
+         "sortName": "Chini.png",
+         "disambiguation": "Chilean guitarist",
+         "url": "https://www.setlist.fm/setlists/chinipng-2bf070c6.html"
+        }
+       },
+       {
+        "name": "Lo dem\u00e1s"
+       },
+       {
+        "name": "S\u00e1bado Gigante"
+       }
+      ]
+     }
+    ]
+   },
+   "info": "",
+   "url": "https://www.setlist.fm/setlist/nando-garcia/2026/centro-cultural-matucana-100-santiago-chile-3371b0ad.html"
+  },
+  {
+   "id": "3371b0a9",
+   "versionId": "gb0a51de",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-28T04:42:15.169+0000",
+   "artist": {
+    "mbid": "9418978a-734e-4cb9-b287-c696545e40ae",
+    "name": "Hesse Kassel",
+    "sortName": "Hesse Kassel",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/hesse-kassel-2bf94446.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Sancho Plagio"
+       },
+       {
+        "name": "Mariposa"
+       },
+       {
+        "name": "El reflejo"
+       },
+       {
+        "name": "A. Latur"
+       },
+       {
+        "name": "No me puedo relajar"
+       },
+       {
+        "name": "Pornomiseria",
+        "with": {
+         "mbid": "f97d39e3-8d4a-43a8-adbc-76db1c2e4aa1",
+         "name": "Javiera Electra",
+         "sortName": "Electra, Javiera",
+         "disambiguation": "",
+         "url": "https://www.setlist.fm/setlists/javiera-electra-43e0bb37.html"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "info": "",
+   "url": "https://www.setlist.fm/setlist/hesse-kassel/2026/centro-cultural-matucana-100-santiago-chile-3371b0a9.html"
+  },
+  {
+   "id": "3371b0a5",
+   "versionId": "g1b0b89b0",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-30T14:56:06.893+0000",
+   "artist": {
+    "mbid": "42253d04-a341-490f-8879-59b576c137ee",
+    "name": "Inundaremos",
+    "sortName": "Inundaremos",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/inundaremos-3e2350b.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "tour": {
+    "name": "tanquemante"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "8veces"
+       },
+       {
+        "name": "3300"
+       },
+       {
+        "name": "Nota clara"
+       },
+       {
+        "name": "Te vienen a ver",
+        "cover": {
+         "mbid": "06b751d1-527a-4ac2-93e1-6fb00d6c517b",
+         "name": "Chini and the Technicians",
+         "sortName": "Chini and the Technicians",
+         "disambiguation": "Chilean Band",
+         "url": "https://www.setlist.fm/setlists/chini-and-the-technicians-5bf6d7c0.html"
+        },
+        "with": {
+         "mbid": "2238d3f9-5709-4d56-864c-faacb4ced01d",
+         "name": "Chini.png",
+         "sortName": "Chini.png",
+         "disambiguation": "Chilean guitarist",
+         "url": "https://www.setlist.fm/setlists/chinipng-2bf070c6.html"
+        }
+       },
+       {
+        "name": "Bloqueos al trazar",
+        "with": {
+         "mbid": "dc7d5bf6-5448-4985-acd2-9505d947d244",
+         "name": "Nando Garc\u00eda",
+         "sortName": "Nando Garc\u00eda",
+         "disambiguation": "Indie artist based in Chile",
+         "url": "https://www.setlist.fm/setlists/nando-garcia-3fd7da3.html"
+        }
+       },
+       {
+        "name": "Sangre viva"
+       },
+       {
+        "name": "100mts"
+       },
+       {
+        "name": "Abyecta"
+       },
+       {
+        "name": "Peor versi\u00f3n"
+       },
+       {
+        "name": "Letargo"
+       },
+       {
+        "name": "Relicario"
+       },
+       {
+        "name": "Ya no llueve en mi cumplea\u00f1os"
+       }
+      ]
+     }
+    ]
+   },
+   "info": "",
+   "url": "https://www.setlist.fm/setlist/inundaremos/2026/centro-cultural-matucana-100-santiago-chile-3371b0a5.html"
+  },
+  {
+   "id": "3371b0a1",
+   "versionId": "g130a61d5",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T17:32:03.802+0000",
+   "artist": {
+    "mbid": "77de5f19-c7fe-4f43-b0c3-170ea9cf1685",
+    "name": "Estoy Bien",
+    "sortName": "Estoy Bien",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/estoy-bien-63f8de83.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "tour": {
+    "name": "A la distancia"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "El vac\u00edo"
+       },
+       {
+        "name": "Lo dif\u00edcil se hizo largo"
+       },
+       {
+        "name": "Ahora"
+       },
+       {
+        "name": "Piel"
+       },
+       {
+        "name": "El sue\u00f1o de todos"
+       },
+       {
+        "name": "Carta"
+       },
+       {
+        "name": "El desorden"
+       },
+       {
+        "name": "Quebrada"
+       },
+       {
+        "name": "Volver a empezar"
+       },
+       {
+        "name": "D\u00eda a d\u00eda a d\u00eda"
+       },
+       {
+        "name": "A pedazos"
+       },
+       {
+        "name": "Frente a frente"
+       }
+      ]
+     }
+    ]
+   },
+   "info": "",
+   "url": "https://www.setlist.fm/setlist/estoy-bien/2026/centro-cultural-matucana-100-santiago-chile-3371b0a1.html"
+  },
+  {
+   "id": "2b71b0ae",
+   "versionId": "g308b5f3",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-10-06T09:50:26.927+0000",
+   "artist": {
+    "mbid": "fa436965-a122-45fc-a1b2-3eaf3a16bf03",
+    "name": "teodioteodio",
+    "sortName": "teodioteodio",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/teodioteodio-4398230b.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Yanquilandia"
+       },
+       {
+        "name": "Lejos de M\u00e9xico"
+       },
+       {
+        "name": "Pantera"
+       },
+       {
+        "name": "Amar",
+        "info": "with \u00c1lvaro Alarc\u00f3n from Cicuta"
+       },
+       {
+        "name": "Tema tierno",
+        "info": "New song"
+       },
+       {
+        "name": "Puente"
+       },
+       {
+        "name": "Ecos del cielo",
+        "info": "new song"
+       },
+       {
+        "name": "Cat\u00e1strofe",
+        "with": {
+         "mbid": "3162eeca-de3b-447d-94ad-c41dd12d2413",
+         "name": "Luis Ayala",
+         "sortName": "Ayala, Luis",
+         "disambiguation": "chilean guitarist",
+         "url": "https://www.setlist.fm/setlists/luis-ayala-7b845238.html"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "info": "",
+   "url": "https://www.setlist.fm/setlist/teodioteodio/2026/centro-cultural-matucana-100-santiago-chile-2b71b0ae.html"
+  },
+  {
+   "id": "2b71b09a",
+   "versionId": "g130a61c1",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T17:33:29.677+0000",
+   "artist": {
+    "mbid": "0a80b693-5cb8-4e64-84ad-d5b53f19f21c",
+    "name": "Cicuta",
+    "sortName": "Cicuta",
+    "disambiguation": "Screamo/Post-Hardcore band from Chile",
+    "url": "https://www.setlist.fm/setlists/cicuta-639caa37.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Guata e perro"
+       },
+       {
+        "name": "Torrante"
+       },
+       {
+        "name": "Chicharra"
+       },
+       {
+        "name": "Una locura"
+       },
+       {
+        "name": "El mal\u00f3n"
+       },
+       {
+        "name": "Pt de la obra"
+       },
+       {
+        "name": "Nupcial"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/cicuta/2026/centro-cultural-matucana-100-santiago-chile-2b71b09a.html"
+  },
+  {
+   "id": "2371b0af",
+   "versionId": "g7b0a6230",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T19:24:11.065+0000",
+   "artist": {
+    "mbid": "f97d39e3-8d4a-43a8-adbc-76db1c2e4aa1",
+    "name": "Javiera Electra",
+    "sortName": "Electra, Javiera",
+    "disambiguation": "",
+    "url": "https://www.setlist.fm/setlists/javiera-electra-43e0bb37.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Cuarta pared"
+       },
+       {
+        "name": "del campo a Mar"
+       },
+       {
+        "name": "L\u00e1grima del sol"
+       }
+      ]
+     }
+    ]
+   },
+   "info": "Setlist incomplete and out of order",
+   "url": "https://www.setlist.fm/setlist/javiera-electra/2026/centro-cultural-matucana-100-santiago-chile-2371b0af.html"
+  },
+  {
+   "id": "2371b0ab",
+   "versionId": "g30a61f7",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T17:26:07.358+0000",
+   "artist": {
+    "mbid": "74bcc936-9b3d-4f87-afd1-d1b6c1fd5f66",
+    "name": "Candelabro",
+    "sortName": "Candelabro",
+    "disambiguation": "Chilean indie rock group",
+    "url": "https://www.setlist.fm/setlists/candelabro-be6197e.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Las copas"
+       },
+       {
+        "name": "Domingo de ramos"
+       },
+       {
+        "name": "Haz de m\u00ed"
+       },
+       {
+        "name": "Prisi\u00f3n de carne"
+       },
+       {
+        "name": "Tumba"
+       },
+       {
+        "name": "Coraz\u00f3n (Candelabro)"
+       },
+       {
+        "name": "Fracaso"
+       },
+       {
+        "name": "Tres flores blancas"
+       },
+       {
+        "name": "C\u00e1liz"
+       },
+       {
+        "name": "Esperanza"
+       },
+       {
+        "name": "Pecado"
+       }
+      ]
+     },
+     {
+      "encore": 1,
+      "song": [
+       {
+        "name": "Espinas"
+       }
+      ]
+     }
+    ]
+   },
+   "info": "",
+   "url": "https://www.setlist.fm/setlist/candelabro/2026/centro-cultural-matucana-100-santiago-chile-2371b0ab.html"
+  },
+  {
+   "id": "2371b0a7",
+   "versionId": "g4b0a074a",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-26T19:01:08.467+0000",
+   "artist": {
+    "mbid": "09ff06bc-7160-40d8-a1f9-2c0f8af22a39",
+    "name": "C\u00e1mara Chilena de la Destrucci\u00f3n",
+    "sortName": "C\u00e1mara, Chilena, Destrucci\u00f3n",
+    "disambiguation": "Chilean emo band",
+    "url": "https://www.setlist.fm/setlists/camara-chilena-de-la-destruccion-2b9004ae.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Tantas tazas"
+       },
+       {
+        "name": "C\u00f3digo morse"
+       },
+       {
+        "name": "Japo"
+       },
+       {
+        "name": "Buses Garc\u00eda"
+       },
+       {
+        "name": "Ra\u00fal Ducci Claro"
+       },
+       {
+        "name": ""
+       },
+       {
+        "name": "Sad Nigga Hours"
+       },
+       {
+        "name": "Diversi\u00f3n tipo 3"
+       },
+       {
+        "name": "GTA Santiago"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/camara-chilena-de-la-destruccion/2026/centro-cultural-matucana-100-santiago-chile-2371b0a7.html"
+  },
+  {
+   "id": "2371b0a3",
+   "versionId": "g1b0a59fc",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-27T22:59:37.635+0000",
+   "artist": {
+    "mbid": "00003549-92af-4273-9eb4-0a75879da303",
+    "name": "D\u00e9jenme Dormir",
+    "sortName": "Dormir, D\u00e9jenme",
+    "disambiguation": "indie rock band",
+    "url": "https://www.setlist.fm/setlists/dejenme-dormir-73e47e3d.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "Quimera"
+       },
+       {
+        "name": "Chani"
+       },
+       {
+        "name": "D\u00eda de mi santo"
+       },
+       {
+        "name": "Ram\u00f3n Ram\u00f3n"
+       },
+       {
+        "name": "A prop\u00f3sito de los incendios"
+       },
+       {
+        "name": "Intro"
+       },
+       {
+        "name": "Cordillera"
+       },
+       {
+        "name": "Chinchinero triste"
+       },
+       {
+        "name": "Prudente"
+       },
+       {
+        "name": "Bronce"
+       },
+       {
+        "name": "Mon\u00f3tono lugar"
+       },
+       {
+        "name": "U.T.I"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/dejenme-dormir/2026/centro-cultural-matucana-100-santiago-chile-2371b0a3.html"
+  },
+  {
+   "id": "2371b09b",
+   "versionId": "g7b0b9e4c",
+   "eventDate": "26-09-2026",
+   "lastUpdated": "2026-09-29T23:27:15.658+0000",
+   "artist": {
+    "mbid": "398581b5-d187-4fe6-87e8-c21e575e9c54",
+    "name": "C\u00f3clea",
+    "sortName": "c\u00f3clea",
+    "disambiguation": "Noise Rock band from Chile",
+    "url": "https://www.setlist.fm/setlists/coclea-3e11503.html"
+   },
+   "venue": {
+    "id": "73d4bec1",
+    "name": "Centro Cultural Matucana 100",
+    "city": {
+     "id": "3871336",
+     "name": "Santiago",
+     "state": "Regi\u00f3n Metropolitana",
+     "stateCode": "12",
+     "coords": {
+      "lat": -33.426,
+      "long": -70.567
+     },
+     "country": {
+      "code": "CL",
+      "name": "Chile"
+     }
+    },
+    "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+   },
+   "sets": {
+    "set": [
+     {
+      "song": [
+       {
+        "name": "...En Santiago"
+       },
+       {
+        "name": "Zero",
+        "info": "snippet"
+       },
+       {
+        "name": "Cairo"
+       },
+       {
+        "name": "Yam"
+       },
+       {
+        "name": "Lidoca\u00edna"
+       },
+       {
+        "name": "Bam Bam"
+       },
+       {
+        "name": "seraf\u00edn + n\u00edfares",
+        "with": {
+         "mbid": "c93a69df-8a32-41b3-b57f-3023cd31f816",
+         "name": "Diego \u00c1lvarez",
+         "sortName": "\u00c1lvarez, Diego",
+         "disambiguation": "Chilean musician",
+         "url": "https://www.setlist.fm/setlists/diego-alvarez-13da75e9.html"
+        }
+       },
+       {
+        "name": "Zugzwang"
+       }
+      ]
+     }
+    ]
+   },
+   "url": "https://www.setlist.fm/setlist/coclea/2026/centro-cultural-matucana-100-santiago-chile-2371b09b.html"
+  }
+ ]
+}

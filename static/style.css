@@ -1,4 +1,4 @@
-/* tokens.css defines all custom properties — this file only consumes them.
+/* tokens.css defines all custom properties - this file only consumes them.
    Direction: festival poster editorial. The lineup is the printed bill;
    controls are quiet product UI. */
 
@@ -24,7 +24,7 @@ body {
   outline-offset: 2px;
 }
 
-/* ── Masthead ────────────────────────────────────────────────────────────── */
+/* -- Masthead -------------------------------------------------------------- */
 
 .masthead {
   display: flex;
@@ -72,7 +72,7 @@ body {
 
 .theme-toggle:hover { background: var(--surface-2); }
 
-/* ── Layout: rail + bill ─────────────────────────────────────────────────── */
+/* -- Layout: rail + bill --------------------------------------------------- */
 
 .layout {
   display: flex;
@@ -103,7 +103,7 @@ body {
   .rail-search, .bill, #options-group { order: 0; }
 }
 
-/* ── Rail blocks (search + options) ──────────────────────────────────────── */
+/* -- Rail blocks (search + options) ---------------------------------------- */
 
 .rail-heading {
   font-size: 0.6875rem;
@@ -121,7 +121,7 @@ body {
   max-width: 38ch;
 }
 
-/* ── Inputs ──────────────────────────────────────────────────────────────── */
+/* -- Inputs ---------------------------------------------------------------- */
 
 .search-box { position: relative; }
 
@@ -145,7 +145,104 @@ body {
 
 .input::placeholder { color: var(--muted); }
 
-/* ── Dropdown (combobox popup) ───────────────────────────────────────────── */
+.input[aria-invalid="true"] { border-color: var(--danger); }
+
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: var(--space-2);
+}
+
+/* -- Add tabs (search / festival import) --------------------------------- */
+
+.add-tabs {
+  display: flex;
+  gap: var(--space-5);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-4);
+}
+
+.add-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: var(--space-2) 0;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+
+.add-tab:hover { color: var(--text); }
+.add-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.add-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.add-panel[hidden] { display: none; }
+
+.festival-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.festival-row .btn { align-self: flex-end; }
+
+.festival-links {
+  min-height: 4.5rem;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.festival-skeleton {
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.import-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.import-summary { font-weight: 700; }
+.import-summary:focus { outline: none; }
+.import-overflow { color: var(--toast-warning-fg); }
+
+.import-dups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.import-dups-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.import-dups-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* -- Dropdown (combobox popup) --------------------------------------------- */
 
 .dropdown {
   position: absolute;
@@ -215,7 +312,7 @@ body {
 .dropdown-load-more:hover:not(:disabled) { background: var(--accent-subtle); }
 .dropdown-load-more:disabled { color: var(--muted); cursor: default; }
 
-/* ── Skeleton loader ─────────────────────────────────────────────────────── */
+/* -- Skeleton loader ------------------------------------------------------- */
 
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
@@ -247,7 +344,7 @@ body {
 .skeleton-name { height: 12px; width: 55%; }
 .skeleton-meta { height: 9px;  width: 35%; }
 
-/* ── The bill (lineup) ───────────────────────────────────────────────────── */
+/* -- The bill (lineup) ----------------------------------------------------- */
 
 .bill-header {
   display: flex;
@@ -277,6 +374,10 @@ body {
   list-style: none;
   display: flex;
   flex-direction: column;
+  /* Keeps the create button in reach with a 100-artist lineup. */
+  max-height: 70vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .artist-item {
@@ -311,8 +412,24 @@ body {
   flex-shrink: 0;
 }
 
-.artist-item-name {
+.artist-item-body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.artist-item-origin {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artist-item-name {
   min-width: 0;
   font-stretch: var(--stretch-display);
   font-weight: 800;
@@ -355,7 +472,7 @@ body {
 
 .remove-btn:hover { color: var(--danger); background: var(--accent-subtle); }
 
-/* ── Empty bill ──────────────────────────────────────────────────────────── */
+/* -- Empty bill ------------------------------------------------------------ */
 
 .empty-bill { padding: var(--space-2) 0 var(--space-4); }
 
@@ -399,7 +516,7 @@ body {
   margin-top: var(--space-2);
 }
 
-/* ── Buttons ─────────────────────────────────────────────────────────────── */
+/* -- Buttons --------------------------------------------------------------- */
 
 .btn {
   display: inline-flex;
@@ -434,7 +551,9 @@ body {
 
 .btn-full { width: 100%; }
 
-/* Create slab — the one drenched moment */
+.btn-sm { padding: 6px 12px; font-size: 0.8125rem; }
+
+/* Create slab - the one drenched moment */
 .btn-create {
   width: 100%;
   margin-top: var(--space-5);
@@ -454,7 +573,7 @@ body {
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn:active:not(:disabled) { transform: scale(0.99); }
 
-/* ── Spinner ─────────────────────────────────────────────────────────────── */
+/* -- Spinner --------------------------------------------------------------- */
 
 .spinner {
   width: 16px;
@@ -471,7 +590,7 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* ── Messages ────────────────────────────────────────────────────────────── */
+/* -- Messages -------------------------------------------------------------- */
 
 .error {
   color: var(--danger);
@@ -484,7 +603,7 @@ body {
   font-size: 0.875rem;
 }
 
-/* ── Options ─────────────────────────────────────────────────────────────── */
+/* -- Options --------------------------------------------------------------- */
 
 #options-group {
   display: flex;
@@ -507,7 +626,19 @@ body {
   line-height: 1.4;
 }
 
-.option-label input[type="checkbox"] {
+.option-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.option-fieldset .field-label { margin-bottom: 0; }
+
+.option-label input[type="checkbox"],
+.option-label input[type="radio"] {
   margin-top: 2px;
   flex-shrink: 0;
   accent-color: var(--accent);
@@ -532,7 +663,7 @@ body {
   color: var(--text);
 }
 
-/* ── Result ──────────────────────────────────────────────────────────────── */
+/* -- Result ---------------------------------------------------------------- */
 
 .result {
   max-width: 720px;
@@ -604,7 +735,7 @@ body {
   display: block;
 }
 
-/* ── Warning box (in-page) ───────────────────────────────────────────────── */
+/* -- Warning box (in-page) ------------------------------------------------- */
 
 .warning-box {
   background: var(--warning-bg);
@@ -636,7 +767,7 @@ body {
   padding-left: 1.4rem;
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
+/* -- Footer ---------------------------------------------------------------- */
 
 footer {
   text-align: center;
@@ -653,7 +784,7 @@ footer a {
 
 footer a:hover { color: var(--accent); }
 
-/* ── Utilities ───────────────────────────────────────────────────────────── */
+/* -- Utilities ------------------------------------------------------------- */
 
 .hidden { display: none !important; }
 
@@ -669,7 +800,7 @@ footer a:hover { color: var(--accent); }
   border: 0;
 }
 
-/* ── Animations ──────────────────────────────────────────────────────────── */
+/* -- Animations ------------------------------------------------------------ */
 
 @keyframes slide-in {
   from { opacity: 0; transform: translateY(-5px); }
@@ -694,7 +825,7 @@ footer a:hover { color: var(--accent); }
   animation: card-in var(--t-base) both;
 }
 
-/* ── Toast notification system ───────────────────────────────────────────── */
+/* -- Toast notification system --------------------------------------------- */
 
 .toast-container {
   position: fixed;
@@ -797,7 +928,7 @@ footer a:hover { color: var(--accent); }
   to   { transform: scaleX(0); }
 }
 
-/* ── Responsive ──────────────────────────────────────────────────────────── */
+/* -- Responsive ------------------------------------------------------------ */
 
 @media (max-width: 480px) {
   body { padding: var(--space-3); }
@@ -811,7 +942,7 @@ footer a:hover { color: var(--accent); }
   }
 }
 
-/* ── Reduced motion ──────────────────────────────────────────────────────── */
+/* -- Reduced motion -------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .artist-item    { animation: none; }

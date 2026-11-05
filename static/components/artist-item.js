@@ -1,16 +1,16 @@
 import { escapeHtml } from './utils.js';
 
 /**
- * createArtistItem — factory for a draggable lineup (bill) row.
+ * createArtistItem - factory for a draggable lineup (bill) row.
  *
  * Returns a <li> element. Drag event handlers are attached by the caller
  * (app.js) via attachDragHandlers(), since they need access to store state.
  *
  * Data-action attributes drive delegated click handling in app.js:
- *   data-action="remove" data-id="..."   → remove artist
- *   data-action="swap"   data-index="N"  → mobile swap-reorder
+ *   data-action="remove" data-id="..."   -> remove artist
+ *   data-action="swap"   data-index="N"  -> mobile swap-reorder
  *
- * @param {object} artist          - { id, name }
+ * @param {object} artist          - { id, name, festival?: { label } }
  * @param {number} index           - position in list (for data-index)
  * @param {object} [opts]
  * @param {boolean} [opts.isSwapSelected=false]
@@ -26,19 +26,29 @@ export function createArtistItem(artist, index, { isSwapSelected = false } = {})
 
   li.innerHTML = `
     <span class="artist-item-index" aria-hidden="true">${billNumber}</span>
-    <span class="artist-item-name"></span>
+    <span class="artist-item-body">
+      <span class="artist-item-name"></span>
+    </span>
     <span class="${handleClass}"
           data-action="swap" data-index="${index}"
           role="button" tabindex="0"
-          aria-label="Drag to reorder, or tap to swap position">⠿</span>
+          aria-label="Drag to reorder, or tap to swap position">&#x283F;</span>
     <button class="remove-btn"
             data-action="remove"
-            data-id="${escapeHtml(String(artist.id))}">✕</button>
+            data-id="${escapeHtml(String(artist.id))}">&#x2715;</button>
   `;
 
-  // Safe text — not in innerHTML
+  // Safe text - not in innerHTML
   li.querySelector('.artist-item-name').textContent = artist.name;
   li.querySelector('.remove-btn').setAttribute('aria-label', `Remove ${artist.name} from lineup`);
+
+  if (artist.festival?.label) {
+    const origin = document.createElement('span');
+    origin.className = 'artist-item-origin';
+    origin.textContent = artist.festival.label;
+    origin.title = `Imported from ${artist.festival.label}`;
+    li.querySelector('.artist-item-body').appendChild(origin);
+  }
 
   return li;
 }

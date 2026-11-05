@@ -1,0 +1,45 @@
+{
+ "id": "7b71b24c",
+ "versionId": "g330a7411",
+ "eventDate": "26-09-2026",
+ "lastUpdated": "2026-09-27T04:18:43.128+0000",
+ "artist": {
+  "mbid": "905c1973-9f16-4217-ace8-3d4f755579af",
+  "name": "Alfilera",
+  "sortName": "Alfilera",
+  "disambiguation": "",
+  "url": "https://www.setlist.fm/setlists/alfilera-138689ed.html"
+ },
+ "venue": {
+  "id": "73d4bec1",
+  "name": "Centro Cultural Matucana 100",
+  "city": {
+   "id": "3871336",
+   "name": "Santiago",
+   "state": "Regi\u00f3n Metropolitana",
+   "stateCode": "12",
+   "coords": {
+    "lat": -33.426,
+    "long": -70.567
+   },
+   "country": {
+    "code": "CL",
+    "name": "Chile"
+   }
+  },
+  "url": "https://www.setlist.fm/venue/centro-cultural-matucana-100-santiago-chile-73d4bec1.html"
+ },
+ "sets": {
+  "set": [
+   {
+    "song": [
+     {
+      "name": "Indeleble"
+     }
+    ]
+   }
+  ]
+ },
+ "info": "Setlist incomplete",
+ "url": "https://www.setlist.fm/setlist/alfilera/2026/centro-cultural-matucana-100-santiago-chile-7b71b24c.html"
+}
