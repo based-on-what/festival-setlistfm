@@ -18,6 +18,7 @@ from services.track_resolver import TrackResolver
 from services.playlist_builder import PlaylistBuilder
 from routes.search import create_search_blueprint
 from routes.playlist import create_playlist_blueprint
+from routes.festival import create_festival_blueprint
 
 load_dotenv()
 
@@ -29,7 +30,7 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 # Cache-busting version for /static assets; bump when JS/CSS change.
-ASSET_VERSION = "4"
+ASSET_VERSION = "8"
 
 
 def create_app(
@@ -48,14 +49,14 @@ def create_app(
     if missing:
         # Warn, don't crash: local dev without keys should still serve the UI.
         log.warning(
-            "missing configuration: %s — API calls will fail until set",
+            "missing configuration: %s - API calls will fail until set",
             ", ".join(missing),
         )
 
     # INVARIANT: PlaylistBuilder blocks on TrackResolver futures, so they must
-    # never share an executor — nested submission deadlocks once artist-level
+    # never share an executor - nested submission deadlocks once artist-level
     # tasks occupy every worker.
-    artist_executor = artist_executor or ThreadPoolExecutor(max_workers=config.max_artists)
+    artist_executor = artist_executor or ThreadPoolExecutor(max_workers=config.artist_pool_workers)
     track_executor  = track_executor or ThreadPoolExecutor(max_workers=config.thread_pool_workers)
     # Playlist jobs run here (each blocks on artist_executor futures), so this
     # pool must also stay separate from the two above.
@@ -116,6 +117,7 @@ def create_app(
         return jsonify({"status": "ok"})
 
     app.register_blueprint(create_search_blueprint(setlistfm, limiter))
+    app.register_blueprint(create_festival_blueprint(setlistfm, limiter))
     app.register_blueprint(create_playlist_blueprint(config, builder, limiter, job_executor))
 
     return app

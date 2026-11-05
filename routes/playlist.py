@@ -1,4 +1,5 @@
 import logging
+import re
 import threading
 import time
 import uuid
@@ -9,13 +10,23 @@ import requests
 from flask import Blueprint, g, jsonify, request
 
 import errors
-from config import Config
+from config import Config, SETLIST_SOURCE_LATEST, SETLIST_SOURCES
 from services.playlist_builder import PlaylistBuilder
 
 log = logging.getLogger(__name__)
 
 # Finished jobs are kept this long for late polls, then pruned.
 _JOB_TTL_SECONDS = 600
+
+_SETLIST_ID = re.compile(r"[0-9a-f]{1,16}")
+
+
+def _festival_ref_is_valid(artist: dict) -> bool:
+    ref = artist.get("festival")
+    if ref is None:
+        return True
+    setlist_id = ref.get("setlist_id") if isinstance(ref, dict) else None
+    return isinstance(setlist_id, str) and bool(_SETLIST_ID.fullmatch(setlist_id))
 
 
 def create_playlist_blueprint(
@@ -26,7 +37,7 @@ def create_playlist_blueprint(
 ) -> Blueprint:
     bp = Blueprint("playlist", __name__)
 
-    # LIMITATION: jobs live in-process — they don't survive restarts and are
+    # LIMITATION: jobs live in-process - they don't survive restarts and are
     # not shared across gunicorn workers. A client must poll the same worker
     # that accepted its POST (acceptable with current single-instance deploy).
     jobs: dict[str, dict] = {}
@@ -42,7 +53,8 @@ def create_playlist_blueprint(
             for job_id in stale:
                 del jobs[job_id]
 
-    def _run_job(job_id, artists, prefer_original, include_taped, playlist_name, request_id):
+    def _run_job(job_id, artists, prefer_original, include_taped, playlist_name, request_id,
+                 setlist_source):
         job = jobs[job_id]
 
         def on_progress(completed, total):
@@ -51,7 +63,7 @@ def create_playlist_blueprint(
         try:
             result = builder.build(
                 artists, prefer_original, include_taped, playlist_name,
-                request_id=request_id, progress_cb=on_progress,
+                request_id=request_id, progress_cb=on_progress, setlist_source=setlist_source,
             )
         except RuntimeError as e:
             job.update(state="error", error=str(e), finished_at=time.time())
@@ -84,11 +96,17 @@ def create_playlist_blueprint(
         artists = [a for a in artists if isinstance(a, dict) and a.get("name", "").strip()]
         if not artists:
             return jsonify({"error": errors.NO_ARTISTS}), 400
+        if not all(_festival_ref_is_valid(a) for a in artists):
+            return jsonify({"error": errors.INVALID_FESTIVAL_REF}), 400
+
+        setlist_source = body.get("setlist_source", SETLIST_SOURCE_LATEST)
+        if not isinstance(setlist_source, str) or setlist_source not in SETLIST_SOURCES:
+            return jsonify({"error": errors.INVALID_SETLIST_SOURCE}), 400
 
         prefer_original = bool(body.get("prefer_original", True))
         include_taped   = bool(body.get("include_taped", False))
         today           = date.today().strftime("%d/%m/%Y")
-        playlist_name   = body.get("playlist_name", "").strip() or f"Festival Setlist – {today}"
+        playlist_name   = body.get("playlist_name", "").strip() or f"Festival Setlist - {today}"
 
         _prune_jobs()
         job_id     = uuid.uuid4().hex
@@ -101,9 +119,11 @@ def create_playlist_blueprint(
                 "error":       None,
                 "finished_at": None,
             }
-        log.info("rid=%s job=%s queued artists=%d", request_id, job_id, len(artists))
+        log.info("rid=%s job=%s queued artists=%d source=%s",
+                 request_id, job_id, len(artists), setlist_source)
         job_executor.submit(
-            _run_job, job_id, artists, prefer_original, include_taped, playlist_name, request_id
+            _run_job, job_id, artists, prefer_original, include_taped, playlist_name, request_id,
+            setlist_source,
         )
         return jsonify({"job_id": job_id}), 202
 

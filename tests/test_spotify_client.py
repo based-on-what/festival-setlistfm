@@ -4,7 +4,9 @@ import pytest
 
 from config import Config
 from infrastructure.cache import TTLCache
-from infrastructure.spotify_client import SpotifyClient
+import requests
+
+from infrastructure.spotify_client import SpotifyClient, SpotifySearchFailed
 
 
 CONFIG = Config(
@@ -12,6 +14,7 @@ CONFIG = Config(
     spotify_client_secret="secret",
     spotify_refresh_token="token",
     setlistfm_api_key="key",
+    spotify_rate_per_sec=1000.0,  # sin espera real en tests
 )
 
 
@@ -50,7 +53,10 @@ class FakeSession:
 
     def get(self, *args, **kwargs):
         self.get_calls += 1
-        return self.get_responses.pop(0)
+        response = self.get_responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
     def post(self, *args, **kwargs):
         self.post_calls += 1
@@ -60,10 +66,17 @@ class FakeSession:
         return FakeResponse(json_data={"access_token": "at", "expires_in": 3600})
 
 
-def make_client(get_responses=None, post_responses=None, cache=None):
+def make_client(get_responses=None, post_responses=None, cache=None, config=CONFIG):
     session = FakeSession(get_responses, post_responses)
     auth_session = FakeSession()
-    return SpotifyClient(CONFIG, session, auth_session, cache), session
+    return SpotifyClient(config, session, auth_session, cache), session
+
+
+@pytest.fixture
+def sleeps(monkeypatch):
+    recorded = []
+    monkeypatch.setattr(time, "sleep", recorded.append)
+    return recorded
 
 
 def test_search_track_hit_is_cached():
@@ -82,16 +95,56 @@ def test_search_track_miss_is_cached():
     assert session.get_calls == 1
 
 
-def test_search_track_error_not_cached():
-    cache = TTLCache(ttl=60)
+def test_search_track_5xx_is_retried(sleeps):
     responses = [FakeResponse(status_code=500), FakeResponse(json_data=track_payload("t1"))]
-    client, session = make_client(responses, cache=cache)
-    assert client.search_track("Artist", "Song") is None
+    client, session = make_client(responses)
     assert client.search_track("Artist", "Song") == "t1"
     assert session.get_calls == 2
 
 
-def test_search_track_retries_on_429(monkeypatch):
+def test_search_track_network_error_backs_off_then_retries(sleeps):
+    responses = [requests.exceptions.SSLError("EOF"), FakeResponse(json_data=track_payload("t1"))]
+    client, session = make_client(responses)
+    assert client.search_track("Artist", "Song") == "t1"
+    assert session.get_calls == 2
+    assert sleeps[:1] == [pytest.approx(1.0, abs=0.05)]
+
+
+def test_search_track_network_failure_logs_the_real_error(sleeps, caplog):
+    client, _ = make_client([requests.exceptions.SSLError("EOF occurred in violation of protocol")] * 3)
+    with pytest.raises(SpotifySearchFailed):
+        client.search_track("Artist", "Song")
+    assert "EOF occurred in violation of protocol" in caplog.text
+
+
+def test_spotify_requests_are_paced_across_calls(sleeps):
+    paced = Config("id", "secret", "token", "key", spotify_rate_per_sec=4.0)
+    responses = [FakeResponse(json_data=track_payload("t1")), FakeResponse(json_data=track_payload("t2"))]
+    client, _ = make_client(responses, config=paced)
+    client.search_track("Artist", "One")
+    client.search_track("Artist", "Two")
+    assert sleeps == [pytest.approx(0.25, abs=0.05)]
+
+
+def test_search_track_failure_raises_and_is_not_cached(sleeps, caplog):
+    cache = TTLCache(ttl=60)
+    responses = [FakeResponse(status_code=503)] * 3 + [FakeResponse(json_data=track_payload("t1"))]
+    client, session = make_client(responses, cache=cache)
+    with pytest.raises(SpotifySearchFailed):
+        client.search_track("Artist", "Song")
+    assert "track='Song' failed: 503" in caplog.text
+    assert client.search_track("Artist", "Song") == "t1"
+    assert session.get_calls == 4
+
+
+def test_search_track_client_error_is_not_retried():
+    client, session = make_client([FakeResponse(status_code=400)])
+    with pytest.raises(SpotifySearchFailed):
+        client.search_track("Artist", "Song")
+    assert session.get_calls == 1
+
+
+def test_search_track_waits_retry_after_on_429(monkeypatch):
     sleeps = []
     monkeypatch.setattr(time, "sleep", sleeps.append)
     responses = [
@@ -101,27 +154,40 @@ def test_search_track_retries_on_429(monkeypatch):
     client, session = make_client(responses)
     assert client.search_track("Artist", "Song") == "t1"
     assert session.get_calls == 2
-    assert sleeps == [1.0]
+    assert sleeps == [pytest.approx(1.0, abs=0.05)]
 
 
-def test_search_track_429_twice_gives_none(monkeypatch):
+def test_search_track_429_on_every_attempt_raises(monkeypatch):
     monkeypatch.setattr(time, "sleep", lambda s: None)
-    responses = [FakeResponse(status_code=429), FakeResponse(status_code=429)]
-    client, session = make_client(responses)
-    assert client.search_track("Artist", "Song") is None
-    assert session.get_calls == 2
+    client, session = make_client([FakeResponse(status_code=429)] * 3)
+    with pytest.raises(SpotifySearchFailed):
+        client.search_track("Artist", "Song")
+    assert session.get_calls == 3
 
 
-def test_retry_after_capped_at_2s(monkeypatch):
+def test_long_retry_after_gives_up_without_waiting(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(time, "sleep", sleeps.append)
+    client, session = make_client([FakeResponse(status_code=429, headers={"Retry-After": "30"})])
+    with pytest.raises(SpotifySearchFailed):
+        client.search_track("Artist", "Song")
+    assert sleeps == []
+    assert session.get_calls == 1
+
+
+def test_rate_limit_cooldown_is_shared_across_searches(monkeypatch):
     sleeps = []
     monkeypatch.setattr(time, "sleep", sleeps.append)
     responses = [
-        FakeResponse(status_code=429, headers={"Retry-After": "30"}),
+        FakeResponse(status_code=429, headers={"Retry-After": "5"}),
         FakeResponse(json_data=track_payload("t1")),
+        FakeResponse(json_data=track_payload("t2")),
     ]
     client, _ = make_client(responses)
-    client.search_track("Artist", "Song")
-    assert sleeps == [2.0]
+    assert client.search_track("Artist", "One") == "t1"
+    # time.sleep is stubbed, so the cooldown is still running for the next search.
+    assert client.search_track("Artist", "Two") == "t2"
+    assert sleeps == [pytest.approx(5.0, abs=0.05)] * 2
 
 
 def test_search_track_skips_wrong_artist():
@@ -200,6 +266,16 @@ def test_get_top_tracks_returns_empty_when_artist_not_matched():
     assert session.get_calls == 1
 
 
-def test_get_top_tracks_returns_empty_on_http_error():
-    client, _ = make_client([FakeResponse(status_code=500)])
-    assert client.get_top_tracks("Nouvelle Gaia") == []
+def test_get_top_tracks_raises_when_spotify_does_not_answer(sleeps):
+    client, _ = make_client([FakeResponse(status_code=500)] * 3)
+    with pytest.raises(SpotifySearchFailed):
+        client.get_top_tracks("Nouvelle Gaia")
+
+
+def test_get_top_tracks_retries_after_rate_limit(sleeps):
+    client, _ = make_client([
+        FakeResponse(status_code=429, headers={"Retry-After": "1"}),
+        artist_payload(("Nouvelle Gaia", "a1")),
+        FakeResponse(json_data={"tracks": [{"id": "t0"}]}),
+    ])
+    assert client.get_top_tracks("Nouvelle Gaia") == ["t0"]
