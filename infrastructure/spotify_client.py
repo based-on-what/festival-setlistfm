@@ -9,6 +9,7 @@ import requests
 
 import errors
 from config import Config, SPOTIFY_TOKEN_URL, SPOTIFY_API_BASE
+from infrastructure import railway_vars
 from infrastructure.cache import TTLCache
 from infrastructure.throttle import Throttle
 
@@ -78,6 +79,9 @@ class _TokenCache:
         self._session = session
         self._token: Optional[str] = None
         self._expiry  = 0.0
+        # Spotify may rotate the refresh token on any refresh, invalidating the
+        # one in config; the latest one lives here.
+        self._refresh_token = config.spotify_refresh_token
         self._lock    = threading.Lock()
 
     def get(self) -> str:
@@ -91,13 +95,13 @@ class _TokenCache:
         cfg = self._config
         if not cfg.spotify_client_id or not cfg.spotify_client_secret:
             raise RuntimeError(errors.SPOTIFY_NOT_CONFIGURED)
-        if not cfg.spotify_refresh_token:
+        if not self._refresh_token:
             raise RuntimeError(errors.SPOTIFY_REFRESH_TOKEN_MISSING)
 
         try:
             resp = self._session.post(
                 SPOTIFY_TOKEN_URL,
-                data={"grant_type": "refresh_token", "refresh_token": cfg.spotify_refresh_token},
+                data={"grant_type": "refresh_token", "refresh_token": self._refresh_token},
                 auth=(cfg.spotify_client_id, cfg.spotify_client_secret),
                 timeout=10,
             )
@@ -116,7 +120,20 @@ class _TokenCache:
         data = resp.json()
         self._expiry = time.time() + data.get("expires_in", 3600)
         log.info("spotify token refreshed, expires_in=%ds", data.get("expires_in", 3600))
+        rotated = data.get("refresh_token")
+        if rotated and rotated != self._refresh_token:
+            self._persist_rotated(rotated)
         return data["access_token"]
+
+    def _persist_rotated(self, rotated: str) -> None:
+        # ponytail: runs under self._lock, so other threads wait out the Railway
+        # call (10s timeout max); that also keeps concurrent upserts in order.
+        self._refresh_token = rotated
+        if not railway_vars.upsert_variable(self._session, "SPOTIPY_REFRESH_TOKEN", rotated):
+            log.warning(
+                "spotify rotated the refresh token and it is held in memory only: "
+                "update SPOTIPY_REFRESH_TOKEN in Railway before the next restart (run tokens.py)"
+            )
 
 
 class SpotifyClient:

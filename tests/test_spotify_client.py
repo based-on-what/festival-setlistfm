@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from config import Config
+from config import Config, SPOTIFY_TOKEN_URL
 from infrastructure.cache import TTLCache
 import requests
 
@@ -279,3 +279,120 @@ def test_get_top_tracks_retries_after_rate_limit(sleeps):
         FakeResponse(json_data={"tracks": [{"id": "t0"}]}),
     ])
     assert client.get_top_tracks("Nouvelle Gaia") == ["t0"]
+
+
+RAILWAY_ENV = {
+    "RAILWAY_API_TOKEN": "railway-api-token",
+    "RAILWAY_PROJECT_ID": "proj",
+    "RAILWAY_ENVIRONMENT_ID": "env",
+    "RAILWAY_SERVICE_ID": "svc",
+}
+ROTATED = "rotated-refresh-token-secret"
+UPSERT_OK = FakeResponse(json_data={"data": {"variableUpsert": True}})
+
+
+class NotJsonResponse(FakeResponse):
+    def json(self):
+        raise ValueError("not json")
+
+
+class AuthSession:
+    """Answers Spotify token refreshes from a queue and Railway upserts with one fixed reply."""
+
+    def __init__(self, token_responses, railway_response=UPSERT_OK):
+        self.token_responses = list(token_responses)
+        self.railway_response = railway_response
+        self.token_posts = []
+        self.railway_posts = []
+
+    def post(self, url, **kwargs):
+        if url == SPOTIFY_TOKEN_URL:
+            self.token_posts.append(kwargs["data"])
+            return self.token_responses.pop(0)
+        self.railway_posts.append(kwargs)
+        if isinstance(self.railway_response, Exception):
+            raise self.railway_response
+        return self.railway_response
+
+
+def token_response(access_token, refresh_token=None):
+    # expires_in=0 makes every get() refresh, so two calls exercise two refreshes.
+    data = {"access_token": access_token, "expires_in": 0}
+    if refresh_token is not None:
+        data["refresh_token"] = refresh_token
+    return FakeResponse(json_data=data)
+
+
+@pytest.fixture
+def railway_env(monkeypatch):
+    for name, value in RAILWAY_ENV.items():
+        monkeypatch.setenv(name, value)
+
+
+def auth_headers_of(client):
+    return client.auth_headers()["Authorization"]
+
+
+def test_rotated_refresh_token_is_sent_on_next_refresh(railway_env):
+    auth = AuthSession([token_response("a1", ROTATED), token_response("a2")])
+    client = SpotifyClient(CONFIG, FakeSession(), auth)
+    assert auth_headers_of(client) == "Bearer a1"
+    assert auth_headers_of(client) == "Bearer a2"
+    assert [p["refresh_token"] for p in auth.token_posts] == ["token", ROTATED]
+
+
+def test_rotation_upserts_new_token_to_railway_once(railway_env):
+    auth = AuthSession([token_response("a1", ROTATED), token_response("a2", ROTATED)])
+    client = SpotifyClient(CONFIG, FakeSession(), auth)
+    auth_headers_of(client)
+    auth_headers_of(client)
+    assert len(auth.railway_posts) == 1
+    call = auth.railway_posts[0]
+    assert call["headers"]["Authorization"] == "Bearer railway-api-token"
+    assert call["json"]["variables"]["input"] == {
+        "projectId": "proj",
+        "environmentId": "env",
+        "serviceId": "svc",
+        "name": "SPOTIPY_REFRESH_TOKEN",
+        "value": ROTATED,
+        "skipDeploys": True,
+    }
+
+
+@pytest.mark.parametrize("railway_response", [
+    FakeResponse(status_code=500),
+    FakeResponse(json_data={"errors": [{"message": "Not Authorized"}]}),
+    NotJsonResponse(),
+    requests.ConnectionError("down"),
+])
+def test_failed_upsert_still_returns_access_token_and_warns(railway_env, caplog, railway_response):
+    auth = AuthSession([token_response("a1", ROTATED), token_response("a2")], railway_response)
+    client = SpotifyClient(CONFIG, FakeSession(), auth)
+    assert auth_headers_of(client) == "Bearer a1"
+    assert auth_headers_of(client) == "Bearer a2"
+    assert auth.token_posts[1]["refresh_token"] == ROTATED
+    warnings = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert any("before the next restart" in r.getMessage() for r in warnings)
+    assert ROTATED not in caplog.text
+
+
+def test_missing_railway_vars_skip_upsert_and_warn(monkeypatch, caplog):
+    for name in RAILWAY_ENV:
+        monkeypatch.delenv(name, raising=False)
+    auth = AuthSession([token_response("a1", ROTATED)])
+    client = SpotifyClient(CONFIG, FakeSession(), auth)
+    assert auth_headers_of(client) == "Bearer a1"
+    assert auth.railway_posts == []
+    assert "RAILWAY_API_TOKEN" in caplog.text
+    assert "before the next restart" in caplog.text
+    assert ROTATED not in caplog.text
+
+
+@pytest.mark.parametrize("returned_refresh_token", [None, "token"])
+def test_unrotated_refresh_token_is_kept_and_not_upserted(railway_env, returned_refresh_token):
+    auth = AuthSession([token_response("a1", returned_refresh_token), token_response("a2")])
+    client = SpotifyClient(CONFIG, FakeSession(), auth)
+    auth_headers_of(client)
+    auth_headers_of(client)
+    assert [p["refresh_token"] for p in auth.token_posts] == ["token", "token"]
+    assert auth.railway_posts == []
