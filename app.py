@@ -111,6 +111,10 @@ def create_app(
             asset_version=ASSET_VERSION,
         )
 
+    @app.route("/legal", methods=["GET"])
+    def legal():
+        return render_template("legal.html")
+
     @app.route("/healthz", methods=["GET"])
     @limiter.exempt
     def healthz():

@@ -55,6 +55,14 @@ def make_client(setlistfm=None, builder=None):
     return app.test_client()
 
 
+def test_legal_page_is_served_and_linked_from_home():
+    client = make_client()
+    resp = client.get("/legal")
+    assert resp.status_code == 200
+    assert b"Terms of use" in resp.data
+    assert b'href="/legal"' in client.get("/").data
+
+
 # --- GET /api/search-artist ---
 
 def test_search_empty_query_returns_empty_list():
