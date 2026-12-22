@@ -420,6 +420,14 @@ body {
   gap: 2px;
 }
 
+.artist-item-source {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  justify-self: start;
+}
+.artist-item-source:hover { color: var(--accent); }
+
 .artist-item-origin {
   font-family: var(--font-mono);
   font-size: 0.6875rem;

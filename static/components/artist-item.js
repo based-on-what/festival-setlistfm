@@ -42,6 +42,18 @@ export function createArtistItem(artist, index, { isSwapSelected = false } = {})
   li.querySelector('.artist-item-name').textContent = artist.name;
   li.querySelector('.remove-btn').setAttribute('aria-label', `Remove ${artist.name} from lineup`);
 
+  // setlist.fm API terms: show the attribution link each API response carries.
+  if (typeof artist.url === 'string' && artist.url.startsWith('https://www.setlist.fm/')) {
+    const source = document.createElement('a');
+    source.className = 'artist-item-source';
+    source.href = artist.url;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = 'setlist.fm';
+    source.draggable = false;
+    li.querySelector('.artist-item-body').appendChild(source);
+  }
+
   if (artist.festival?.label) {
     const origin = document.createElement('span');
     origin.className = 'artist-item-origin';

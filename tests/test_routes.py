@@ -60,7 +60,9 @@ def test_legal_page_is_served_and_linked_from_home():
     resp = client.get("/legal")
     assert resp.status_code == 200
     assert b"Terms of use" in resp.data
-    assert b'href="/legal"' in client.get("/").data
+    home = client.get("/").data
+    assert b'href="/legal"' in home
+    assert b'href="https://www.setlist.fm"' in home  # setlist.fm API terms: attribution link
 
 
 # --- GET /api/search-artist ---
