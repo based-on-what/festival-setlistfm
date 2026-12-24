@@ -283,6 +283,18 @@ def test_quota_on_festival_setlist_marks_pending(executor):
     assert setlistfm.calls == [("festival", "A")]
 
 
+def test_dead_spotify_token_aborts_before_touching_setlistfm(executor):
+    class DeadTokenSpotify(FakeSpotify):
+        def get_current_user_id(self):
+            raise RuntimeError(errors.SPOTIFY_REFRESH_TOKEN_INVALID)
+
+    setlistfm = FakeSetlistFM()
+    builder = PlaylistBuilder(setlistfm, FakeResolver(), DeadTokenSpotify(), executor)
+    with pytest.raises(RuntimeError, match=errors.SPOTIFY_REFRESH_TOKEN_INVALID):
+        builder.build([{"name": "A"}], playlist_name="X")
+    assert setlistfm.calls == []
+
+
 @pytest.mark.parametrize("code", [errors.SETLISTFM_RATE_LIMITED, errors.SETLISTFM_API_KEY_INVALID])
 def test_rate_limit_and_bad_key_still_abort_the_build(executor, code):
     setlistfm = FakeSetlistFM(errors_by_artist={"A": code})

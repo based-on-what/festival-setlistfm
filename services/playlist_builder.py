@@ -52,6 +52,9 @@ class PlaylistBuilder:
         per_artist_versions: Optional[list[bool]] = None,
         setlist_source: str = SETLIST_SOURCE_LATEST,
     ) -> dict:
+        # Checked first: a revoked refresh token would otherwise surface once
+        # per song, after setlist.fm requests were already spent on the build.
+        user_id = self._spotify.get_current_user_id()
         all_track_ids, artist_results = self._collect_tracks(
             artists, prefer_original, include_taped, request_id, progress_cb, per_artist_versions,
             setlist_source,
@@ -67,7 +70,6 @@ class PlaylistBuilder:
         deduped = list(dict.fromkeys(all_track_ids))
         duplicates_removed = len(all_track_ids) - len(deduped)
 
-        user_id = self._spotify.get_current_user_id()
         playlist_id, playlist_url = self._spotify.create_playlist(user_id, playlist_name, _DESCRIPTION)
         failed_chunks = self._spotify.add_tracks(playlist_id, deduped)
 
