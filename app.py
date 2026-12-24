@@ -30,7 +30,7 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 # Cache-busting version for /static assets; bump when JS/CSS change.
-ASSET_VERSION = "9"
+ASSET_VERSION = "10"
 
 
 def create_app(

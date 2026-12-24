@@ -777,16 +777,18 @@ body {
 
 /* -- Footer ---------------------------------------------------------------- */
 
+/* Type lives on footer, not footer a, so plain text and separators match the links. */
 footer {
   text-align: center;
   padding: var(--space-7) 0 var(--space-5);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
 }
 
 footer a {
-  color: var(--muted);
+  color: inherit;
   text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
   transition: color var(--t-fast);
 }
 
