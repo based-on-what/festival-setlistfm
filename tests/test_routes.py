@@ -65,6 +65,16 @@ def test_legal_page_is_served_and_linked_from_home():
     assert b'href="https://www.setlist.fm"' in home  # setlist.fm API terms: attribution link
 
 
+def test_spotify_player_is_created_only_inside_the_consent_click_handler():
+    # The Spotify iframe can set third-party cookies, so it must wait for a click.
+    from pathlib import Path
+    js = (Path(__file__).resolve().parent.parent / "static" / "app.js").read_text(encoding="utf-8")
+    assert js.count("createElement('iframe')") == 1
+    handler = js.index("btn.addEventListener('click'")
+    assert handler < js.index("createElement('iframe')")
+    assert b"<iframe" not in make_client().get("/").data
+
+
 # --- GET /api/search-artist ---
 
 def test_search_empty_query_returns_empty_list():

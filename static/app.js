@@ -712,14 +712,34 @@ function showResult(data) {
   summary.innerHTML = '';
   summary.appendChild(summaryFrag);
 
-  const safeId = String(data.playlist_id).replace(/[^a-zA-Z0-9]/g, '');
-  const iframe  = document.createElement('iframe');
-  iframe.src    = `https://open.spotify.com/embed/playlist/${safeId}?utm_source=generator&theme=0`;
-  iframe.height = '352';
-  iframe.title  = 'Spotify playlist player';
-  iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share');
-  iframe.setAttribute('loading', 'lazy');
-  document.getElementById('player-wrap').appendChild(iframe);
+  showPlayerConsent(String(data.playlist_id).replace(/[^a-zA-Z0-9]/g, ''));
+}
+
+// Spotify's iframe can set third-party cookies, so it loads only on an explicit click.
+function showPlayerConsent(safeId) {
+  const wrap = document.getElementById('player-wrap');
+  wrap.innerHTML = '';
+  if (!safeId) return;
+
+  const consent = document.createElement('div');
+  consent.className = 'player-consent';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-ghost btn-sm';
+  btn.textContent = 'Load Spotify player';
+  const note = document.createElement('small');
+  note.textContent = 'The player is loaded from Spotify, which may set its own cookies.';
+  consent.append(btn, note);
+  wrap.appendChild(consent);
+
+  btn.addEventListener('click', () => {
+    const iframe  = document.createElement('iframe');
+    iframe.src    = `https://open.spotify.com/embed/playlist/${safeId}?utm_source=generator&theme=0`;
+    iframe.height = '352';
+    iframe.title  = 'Spotify playlist player';
+    iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share');
+    wrap.replaceChildren(iframe);
+  });
 }
 
 document.getElementById('reset-btn').addEventListener('click', resetResult);
